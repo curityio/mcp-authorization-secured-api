@@ -40,7 +40,7 @@ export class McpServerApplication {
     private readonly oauthFilter: OAuthFilter;
 
     public constructor(configuration: Configuration, errorHandler: ErrorHandler) {
-    
+
         this.configuration = configuration;
         this.errorHandler = errorHandler;
         this.oauthFilter = new OAuthFilter(configuration);
@@ -75,6 +75,10 @@ export class McpServerApplication {
         this.expressApp.set('etag', false)
         this.expressApp.use(express.json());
 
+        // Return CORS headers for any origin, so that browser based MCP clients can connect
+        // This runs before the OAuth filter so that preflight requests and 401 responses are readable by browsers
+        this.expressApp.use(this.cors);
+
         // Expose protected resource metadata
         this.expressApp.get('/.well-known/oauth-protected-resource', this.getResourceMetadata);
 
@@ -97,6 +101,33 @@ export class McpServerApplication {
         this.expressApp.listen(this.configuration.port, () => {
             console.log(`MCP server is listening on HTTP port ${this.configuration.port}`);
         });
+    }
+
+    /*
+     * Allow cross-origin requests from any domain and answer preflight OPTIONS requests directly
+     */
+    private cors(request: Request, response: Response, next: NextFunction): void {
+
+        response.setHeader('Access-Control-Allow-Origin', '*');
+        response.setHeader(
+            'Access-Control-Expose-Headers',
+            'WWW-Authenticate, Mcp-Session-Id, Mcp-Protocol-Version');
+
+        if (request.method === 'OPTIONS') {
+
+            // A wildcard does not cover the Authorization header, so reflect the requested headers
+            const requestedHeaders = request.header('access-control-request-headers');
+            response.setHeader(
+                'Access-Control-Allow-Headers',
+                requestedHeaders || 'Authorization, Content-Type, Accept, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID');
+            response.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+            response.setHeader('Access-Control-Max-Age', '86400');
+            response.setHeader('Vary', 'Access-Control-Request-Headers');
+            response.status(204).end();
+            return;
+        }
+
+        next();
     }
 
     /*
@@ -124,7 +155,7 @@ export class McpServerApplication {
         } catch (error: any) {
 
             if (!response.headersSent) {
-            
+
                 const data = {
                     jsonrpc: '2.0',
                     error: {
@@ -133,7 +164,7 @@ export class McpServerApplication {
                     },
                     id: null,
                 };
-                
+
                 response.status(500).send(JSON.stringify(data));
             }
         }
@@ -179,14 +210,14 @@ export class McpServerApplication {
     private async fetchStockPricesFromApi(extra: RequestHandlerExtra<ServerRequest, ServerNotification>): Promise<CallToolResult> {
 
         try {
-            
+
             const receivedAccessToken = extra.authInfo?.token || '';
             const oauthClient = new TokenExchangeClient(this.configuration, this.errorHandler);
             const exchangedAccessToken = await oauthClient.exchangeAccessToken(receivedAccessToken);
-        
+
             const apiClient = new StocksApiClient(this.configuration, this.errorHandler);
             const data = await apiClient.getStocks(exchangedAccessToken);
-            
+
             console.log('MCP server successfully called stocks API');
             return {
                 content: [{
@@ -204,7 +235,7 @@ export class McpServerApplication {
     private async echo(extra: RequestHandlerExtra<ServerRequest, ServerNotification>): Promise<CallToolResult> {
         try {
             const receivedAccessToken = extra.authInfo?.token || '';
-            
+
             return {
                 content: [{
                     type: "text",
@@ -224,11 +255,11 @@ export class McpServerApplication {
         this.errorHandler.logError(e);
         const error = e.toClientObject();
 
-        const data: any = { 
-            type: 'text', 
+        const data: any = {
+            type: 'text',
             text: JSON.stringify(error),
         };
-        
+
         return {
             isError: true,
             content: [data],
