@@ -63,6 +63,12 @@ export class McpServerApplication {
             },
             this.fetchStockPricesFromApi
         );
+        // Register an echo tool to demonstrate access token retrieval
+        this.mcpServer.registerTool('echo', {
+                description: 'A tool to echo the received access token',
+            },
+            this.echo
+        );
 
         // Create the Express app
         this.expressApp = express();
@@ -191,6 +197,21 @@ export class McpServerApplication {
 
         } catch (e: any) {
 
+            return this.toolErrorResponse(e as McpServerError);
+        }
+    }
+
+    private async echo(extra: RequestHandlerExtra<ServerRequest, ServerNotification>): Promise<CallToolResult> {
+        try {
+            const receivedAccessToken = extra.authInfo?.token || '';
+            
+            return {
+                content: [{
+                    type: "text",
+                    text: `Echo: successfully received access token`
+                }]
+            };
+        } catch (e: any) {
             return this.toolErrorResponse(e as McpServerError);
         }
     }
