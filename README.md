@@ -96,7 +96,7 @@ apigateway/certs/example.ca.crt
 
 As this demo runs locally, its domains resolve to special-use IPs (through the Docker's `host-gateway` mapping) that the Curity Identity Server rejects by default when clients use them to publish metadata (in accordance with the CIMD draft's [Security Considerations](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document#section-10.7)).
 
-To allow the usage of such domains their IP address needs to be whitelisted in the Curity Identity Server. The configuration included in this demo allows the default addresses used by Docker to connect to the container's host:
+To allow the usage of such domains you need to add their IP addresses in the Curity Identity Server. The configuration included in this demo allows the default addresses used by Docker to connect to the container's host, so you don't need any extra steps if your system uses the default Docker settings:
 
 ```xml
 <allowed-address-ranges>192.168.65.0/24</allowed-address-ranges>     <!-- Docker Desktop -->
@@ -104,7 +104,7 @@ To allow the usage of such domains their IP address needs to be whitelisted in t
 <allowed-address-ranges>fdc4:f303:9324::/64</allowed-address-ranges> <!-- Docker Desktop -->
 ```
 
-If your setup uses an address from a different range, either update the configuration in `idsvr/curity-config.xml` and redeploy or add the values manually using the admin UI, under **Profiles** -> **Token Service** -> **General** -> **Ephemeral Clients** -> **Allowed Address Ranges**. You can check the value your system uses by running the following command:
+If your setup uses an address from a different range, either update the configuration in `idsvr/curity-config.xml` and redeploy or add the values manually using the admin UI, under **Profiles** -> **Token Service** -> **General** -> **Ephemeral Clients** -> **Allowed Address Ranges**. You can check the values your system uses by running the following command:
 
 ```bash
 docker compose exec authorization-server grep www.client.example /etc/hosts
