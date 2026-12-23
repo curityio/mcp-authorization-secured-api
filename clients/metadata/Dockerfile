@@ -5,7 +5,7 @@ RUN groupadd --gid 10000 metadatauser \
 
 WORKDIR /usr/metadata
 COPY --chown=10001:10000 package*.json index.mjs /usr/metadata/
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
 USER 10001
-  
+
 CMD ["node", "index.mjs"]

@@ -102,7 +102,7 @@ services:
   # The SQL database used by the Curity Identity Server for this deployment
   #
   authorization-server-database:
-    image: postgres:latest
+    image: postgres:18
     hostname: dbserver
     volumes:
       - ./idsvr/data:/var/lib/postgresql

@@ -6,8 +6,8 @@ RUN groupadd --gid 10000 apiuser \
 WORKDIR /usr/api
 COPY --chown=10001:10000 package*.json  /usr/api/
 COPY --chown=10001:10000 dist           /usr/api/dist
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
 
 USER 10001
-  
+
 CMD ["node", "dist/index.js"]
