@@ -7,7 +7,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 #
 echo 'Building stocks API ...'
 cd stocks-api
-npm install
+npm ci
 if [ $? -ne 0 ]; then
   exit 1
 fi
@@ -29,7 +29,7 @@ cd ..
 echo 'Building MCP server ...'
 cd mcp-server
 
-npm install
+npm ci
 if [ $? -ne 0 ]; then
   exit 1
 fi
@@ -51,7 +51,7 @@ cd ..
 echo 'Building client metadata host ...'
 cd clients/metadata
 
-npm install
+npm ci
 if [ $? -ne 0 ]; then
   exit 1
 fi

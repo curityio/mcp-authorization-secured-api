@@ -444,6 +444,9 @@
             <user-consent>
             </user-consent>
             <http-client>client-metadata</http-client>
+            <allowed-address-ranges>192.168.65.0/24</allowed-address-ranges>
+            <allowed-address-ranges>172.17.0.1/32</allowed-address-ranges>
+            <allowed-address-ranges>fdc4:f303:9324::/64</allowed-address-ranges>
           </ephemeral-client>
         </authorization-server>
       </settings>

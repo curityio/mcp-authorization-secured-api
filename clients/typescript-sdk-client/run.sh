@@ -13,7 +13,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 # Do some one time setup
 #
 if [ ! -d typescript-sdk ]; then
-  
+
   #
   # Get the code
   #
@@ -23,8 +23,8 @@ if [ ! -d typescript-sdk ]; then
   # Install dependencies
   #
   cd typescript-sdk
-  pnpm install
-  
+  pnpm ci
+
   cd ..
 fi
 
